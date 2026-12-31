@@ -1,0 +1,44 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      "$g": {
+        ".read": "$g.length == 22",
+        ".write": "$g.length == 22 && newData.exists()",
+        ".validate": "newData.hasChildren(['created', 'updated'])",
+        "created": { ".validate": "newData.isNumber() && (!data.exists() || newData.val() == data.val())" },
+        "updated": { ".validate": "newData.val() == now" },
+        "w": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24 && (!data.exists() || data.val() == newData.val())" },
+        "b": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24 && (!data.exists() || data.val() == newData.val())" },
+        "moves": {
+          "$m": { ".validate": "$m.matches(/^m[0-9][0-9][0-9]$/) && newData.isString() && newData.val().matches(/^[a-h][1-8][a-h][1-8][qrbn]?$/) && (!data.exists() || data.val() == newData.val()) && !root.child('games').child($g).child('result').exists()" }
+        },
+        "offer": {
+          ".validate": "newData.hasChildren(['t', 'by', 'n'])",
+          "t": { ".validate": "newData.val() == 'draw' || newData.val() == 'takeback'" },
+          "by": { ".validate": "newData.val() == 'w' || newData.val() == 'b'" },
+          "n": { ".validate": "newData.isNumber()" },
+          "$x": { ".validate": false }
+        },
+        "result": {
+          ".validate": "!data.exists() && newData.hasChildren(['win', 'why'])",
+          "win": { ".validate": "newData.val() == 'w' || newData.val() == 'b' || newData.val() == 'd'" },
+          "why": { ".validate": "newData.val() == 'resign' || newData.val() == 'agreed'" },
+          "$x": { ".validate": false }
+        },
+        "next": { ".validate": "!data.exists() && newData.isString() && newData.val().length == 22" },
+        "$x": { ".validate": false }
+      }
+    },
+    "players": {
+      "$p": {
+        ".read": "$p.length == 22",
+        ".write": "$p.length == 22 && newData.exists()",
+        "name": { ".validate": "newData.isString() && newData.val().length <= 24" },
+        "games": { "$g": { ".validate": "$g.length == 22 && (newData.val() == 'w' || newData.val() == 'b' || newData.val() == 'x')" } },
+        "$x": { ".validate": false }
+      }
+    }
+  }
+}
